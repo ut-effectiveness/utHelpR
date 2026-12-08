@@ -4,11 +4,23 @@
 \alias{make_standard_folders}
 \title{Make a directory structure for a standard project}
 \usage{
-make_standard_folders()
+make_standard_folders(ai_guardrails = TRUE)
+}
+\arguments{
+\item{ai_guardrails}{If \code{TRUE} (the default), also set up the AI guardrails:
+\code{.aiignore}, a Claude Code hook and settings, \code{CLAUDE.md}, and ignore entries
+that keep \verb{sensitive/} out of git, Posit Connect deploys and package builds.
+See \code{\link[=use_ai_guardrails]{use_ai_guardrails()}}. These files do nothing for people who don't use
+AI coding tools, so leaving this on is harmless.}
 }
 \description{
 \code{make_standard_folders()} will create our standard directory structure in the
 file you are in when you run it. You should run this function when you are
 setting up a project. When you run \code{make_standard_folders()} you should be in
 the same directory as your .Rproj file.
+}
+\details{
+It is safe to run again on an existing project: folders and ignore entries
+are only added if they are missing. Running it on an older project is the
+easiest way to add the AI guardrails.
 }

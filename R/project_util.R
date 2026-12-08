@@ -5,14 +5,24 @@
 #' setting up a project. When you run `make_standard_folders()` you should be in
 #' the same directory as your .Rproj file.
 #'
+#' It is safe to run again on an existing project: folders and ignore entries
+#' are only added if they are missing. Running it on an older project is the
+#' easiest way to add the AI guardrails.
+#'
+#' @param ai_guardrails If `TRUE` (the default), also set up the AI guardrails:
+#'   `.aiignore`, a Claude Code hook and settings, `CLAUDE.md`, and ignore entries
+#'   that keep `sensitive/` out of git, Posit Connect deploys and package builds.
+#'   See [use_ai_guardrails()]. These files do nothing for people who don't use
+#'   AI coding tools, so leaving this on is harmless.
+#'
 #' @export
 #'
 #' @importFrom purrr map
-#' @importFrom fs dir_ls file_create
+#' @importFrom fs dir_ls dir_create file_create file_exists
 #' @importFrom usethis use_git use_blank_slate
 #' @importFrom here here
 
-make_standard_folders <- function() {
+make_standard_folders <- function(ai_guardrails = TRUE) {
   usethis::use_blank_slate(scope = c("user", "project"))
   # Test to see if there is a .Rproj file in the present working directory.
   if( length(fs::dir_ls(".", glob = '*.Rproj')) != 1 ) {
@@ -23,19 +33,22 @@ make_standard_folders <- function() {
 
   pitch <- purrr::map(folders, fs::dir_create)
 
-  if (file.exists(here::here(".gitignore")))
-  {
-    fs::file_create("sensitive/test")
-    cat("this is a test", file = here::here("sensitive/test"), append = TRUE)
-    cat("sensitive/", file = here::here(".gitignore"), append = TRUE, sep = "\n")
-  }
-  else {
+  if (!file.exists(here::here(".gitignore"))) {
     usethis::use_git()
-    fs::file_create("sensitive/test")
-    cat("Make sure that this file is not showing up in your git tab. ",
-      file = here::here("sensitive/test"), append = TRUE)
-    cat("sensitive/", file = here::here(".gitignore"), append = TRUE, sep = "\n")
   }
+
+  # Test file: should never show up in the git tab
+  if (!fs::file_exists(here::here("sensitive/test"))) {
+    fs::file_create(here::here("sensitive/test"))
+    cat("Make sure that this file is not showing up in your git tab. ",
+        file = here::here("sensitive/test"), append = TRUE)
+  }
+
+  add_lines_if_missing(here::here(".gitignore"), "sensitive/")
+
+  if (ai_guardrails) {
+    use_ai_guardrails(here::here())
+  }
+
+  invisible(here::here())
 }
-
-

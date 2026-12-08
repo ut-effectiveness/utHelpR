@@ -1,0 +1,41 @@
+# .aiignore -- files and folders AI coding tools must not read, search or change.
+#
+# Same pattern syntax as .gitignore:
+#   name        matches a file or folder with that name anywhere in the project
+#   name/       matches a folder (and everything in it) anywhere in the project
+#   dir/name    matches relative to the project root
+#   *  ?  **    wildcards (** crosses folders)
+#   ~/path      a path in your home folder
+#
+# Lines starting with "cmd:" are text that blocks any shell command containing it
+# (case-insensitive), for commands that could reveal secrets without naming a file.
+#
+# After editing this file, run utHelpR::sync_aiignore() to update .claude/settings.json.
+# The hook in .claude/hooks/ reads this file directly, so it picks up changes right away.
+
+# ---- Secrets ----
+.Renviron
+.Rprofile
+.env
+.env.*
+*.pem
+*.key
+~/.Renviron
+~/.ssh/
+~/.aws/
+
+# ---- Identifiable or sensitive data ----
+sensitive/
+*_pii.*
+*_identified.*
+
+# ---- Commands that can print secrets ----
+cmd: key_get(
+cmd: find-generic-password
+cmd: cmdkey /list
+cmd: Sys.getenv()
+cmd: printenv
+
+# ---- Add your own below ----
+# data/raw/
+# output/
